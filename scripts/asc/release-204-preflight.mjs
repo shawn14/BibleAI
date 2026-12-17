@@ -44,9 +44,9 @@ export default async function preflight(api) {
   if (phase === 'inspect') return {phase, version: VERSION, build: BUILD, digest,
     versions: versions.map(v => ({version:v.attributes.versionString,
       state:v.attributes.appStoreState, release:v.attributes.releaseType}))};
-  const live = versions.find(v => v.attributes.versionString === '2.0.1' &&
+  const live = versions.find(v => v.attributes.versionString === '2.0.3' &&
     v.attributes.appStoreState === 'READY_FOR_SALE');
-  assert(live && live.attributes.versionString === '2.0.1', 'live version changed');
+  assert(live && live.attributes.versionString === '2.0.3', 'live version changed');
   const target = versions.find(v => v.attributes.versionString === VERSION);
   const active = (await api.all('/v1/reviewSubmissions?filter[app]=' + APP + '&filter[platform]=IOS'))
     .filter(s => ['WAITING_FOR_REVIEW','IN_REVIEW','READY_FOR_REVIEW','UNRESOLVED_ISSUES'].includes(s.attributes.state));
