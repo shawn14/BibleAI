@@ -63,7 +63,7 @@ canonical_scripts:
   inspect_release_204: RELEASE_PHASE=inspect node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && cat scripts/asc/release-204-preflight.out.json
   create_version_204: RELEASE_PHASE=before-create node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/create-version.mjs
   set_copy_204: ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/set-copy.mjs
-  submit_review_204: RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && cd ~/projects/fastlane-configs && DELIVER_SKIP_METADATA=1 fastlane submit_review app:bibleai version:2.0.4 build:12
+  submit_review_204: RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && FASTLANE_SKIP_UPDATE_CHECK=1 fastlane ios submit_committed version:2.0.4 build:12
   version_check: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/version-check.mjs && cat scripts/asc/version-check.out.json
   ipad_shots: bash scripts/ipad-shots.sh
   review_media: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/review-media.mjs && cat scripts/asc/review-media.out.json
