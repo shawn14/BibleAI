@@ -60,6 +60,7 @@ canonical_scripts:
   preview_video: bash scripts/preview-video.sh
   testflight_check: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/testflight.mjs && cat scripts/asc/testflight.out.json
   submit_review: cd ~/projects/fastlane-configs && fastlane submit_review app:bibleai version:2.0.3 build:11
+  inspect_release_204: RELEASE_PHASE=inspect node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && cat scripts/asc/release-204-preflight.out.json
   create_version_204: RELEASE_PHASE=before-create node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/create-version.mjs
   set_copy_204: ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/set-copy.mjs
   submit_review_204: RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && cd ~/projects/fastlane-configs && DELIVER_SKIP_METADATA=1 fastlane submit_review app:bibleai version:2.0.4 build:12

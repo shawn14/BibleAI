@@ -17,7 +17,7 @@ const editable = new Set(['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'METAD
 
 export default async function preflight(api) {
   const phase = process.env.RELEASE_PHASE;
-  assert(['before-create', 'before-submit'].includes(phase), 'invalid release phase');
+  assert(['inspect', 'before-create', 'before-submit'].includes(phase), 'invalid release phase');
   assert.equal(git('branch', '--show-current').trim(), 'main', 'release checkout must be main');
   assert.equal(git('rev-parse', 'HEAD').trim(), git('rev-parse', 'origin/main').trim(), 'main differs from origin/main');
   assert.equal(git('status', '--porcelain').trim(), '', 'release checkout is dirty');
@@ -41,7 +41,11 @@ export default async function preflight(api) {
   assert.equal(build.attributes.usesNonExemptEncryption, false, 'encryption declaration changed');
 
   const versions = await api.all('/v1/apps/' + APP + '/appStoreVersions?filter[platform]=IOS');
-  const live = versions.find(v => v.attributes.appStoreState === 'READY_FOR_SALE');
+  if (phase === 'inspect') return {phase, version: VERSION, build: BUILD, digest,
+    versions: versions.map(v => ({version:v.attributes.versionString,
+      state:v.attributes.appStoreState, release:v.attributes.releaseType}))};
+  const live = versions.find(v => v.attributes.versionString === '2.0.1' &&
+    v.attributes.appStoreState === 'READY_FOR_SALE');
   assert(live && live.attributes.versionString === '2.0.1', 'live version changed');
   const target = versions.find(v => v.attributes.versionString === VERSION);
   const active = (await api.all('/v1/reviewSubmissions?filter[app]=' + APP + '&filter[platform]=IOS'))
