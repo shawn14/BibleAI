@@ -121,7 +121,7 @@ struct OnboardingView: View {
             }
         case .search:
             IntroPage(title: "Search any verse and go deeper than ever before.",
-                      subtitle: "Jump to any passage in all 66 books.", action: next) {
+                      subtitle: "Find any passage, or any word, in all 66 books.", action: next) {
                 PhoneMock { SearchMock() }
             }
         case .goal:
@@ -193,7 +193,10 @@ struct OnboardingView: View {
                       priceDetail: subscriptions.yearlyPackage?.storeProduct.localizedPricePerMonth.map { "(\($0)/mo)" },
                       secondary: (title: "View all plans", action: next),
                       action: redeemTrial) {
-                TrialTimeline(days: annualTrial ?? 7, reminderDaysBefore: reminderDays, price: annualPrice)
+                VStack(alignment: .leading, spacing: 16) {
+                    TrialTimeline(days: annualTrial ?? 7, reminderDaysBefore: reminderDays, price: annualPrice)
+                    StudyAvailabilityNote()
+                }
             }
             .disabled(purchasing)
             .overlay { if purchasing { ProgressView().controlSize(.large) } }

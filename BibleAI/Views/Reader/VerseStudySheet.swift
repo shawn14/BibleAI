@@ -105,6 +105,18 @@ struct VerseStudySheet: View {
                         } label: { Label(guide.title, systemImage: "book.pages") }
                         .accessibilityIdentifier("study.guide")
                     }
+                    if let bible = ScriptureDatabase.shared {
+                        let words = bible.words(at: verse.place)
+                        if !bible.crossReferences(for: verse.place).isEmpty {
+                            source("Cross-References", icon: "arrow.triangle.branch", id: "study.references") { CrossReferencesView(verse: verse) }
+                        }
+                        if let first = words.first {
+                            source(first.id.hasPrefix("G") ? "Greek Words" : "Hebrew Words", icon: "character.book.closed",
+                                   id: "study.words") { OriginalWordsView(verse: verse) }
+                        }
+                        Divider()
+                        Text("Written by Apple Intelligence").font(.subheadline).foregroundStyle(.secondary)
+                    }
                     ForEach(StudyMode.allCases) { mode in
                         Button { study(mode) } label: {
                             HStack {
@@ -149,6 +161,40 @@ struct VerseStudySheet: View {
         .presentationDragIndicator(.visible)
     }
 
+    private func source<Destination: View>(_ title: String, icon: String, id: String,
+                                          @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink(destination: destination) {
+            HStack {
+                Label(title, systemImage: icon)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+            }
+            .frame(minHeight: 44)
+        }
+        .accessibilityIdentifier(id)
+    }
+
+    /// Facts from the bundled sources, so the model explains real entries instead of recalling them.
+    private func evidence(for mode: StudyMode) -> String {
+        guard let bible = ScriptureDatabase.shared else { return "" }
+        switch mode {
+        case .language:
+            let words = bible.words(at: verse.place).filter { !$0.meaning.isEmpty }.prefix(12)
+            guard !words.isEmpty else { return "" }
+            return "\nStrong's entries for this verse. Use only these words and definitions:\n"
+                + words.map { "\($0.lemma) (\($0.transliteration)): \($0.meaning.prefix(160))" }.joined(separator: "\n")
+        case .related:
+            let edition = ReaderEdition(rawValue: verse.translation) ?? .kjv
+            let passages = bible.crossReferences(for: verse.place).prefix(5).compactMap { reference in
+                bible.verse(at: reference.start, edition: edition).map { "\($0.reference): \"\($0.text.prefix(300))\"" }
+            }
+            guard !passages.isEmpty else { return "" }
+            return "\nChoose only from these passages:\n" + passages.joined(separator: "\n")
+        case .meaning, .simpler, .context:
+            return ""
+        }
+    }
+
     private func reportURL(mode: StudyMode, answer: String) -> URL {
         var components = URLComponents()
         components.scheme = "mailto"
@@ -178,7 +224,7 @@ struct VerseStudySheet: View {
         Task {
             do {
                 answer = try await AppleStudy.study(
-                    "Study \(verse.fullReference): \"\(verse.text)\"\n\(mode.instruction)")
+                    "Study \(verse.fullReference): \"\(verse.text)\"\n\(mode.instruction)\(evidence(for: mode))")
                 subscriptions.incrementQuestionCount()
             } catch {
                 self.error = (error as? LocalizedError)?.errorDescription.flatMap { $0.isEmpty ? nil : $0 }

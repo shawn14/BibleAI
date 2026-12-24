@@ -1,25 +1,35 @@
 name: BibleAI release journeys
 on:
   push:
-    branches: [codex/streak-listing, codex/todays-reading]
+    branches: [codex/streak-listing, codex/todays-reading, claude/offline-study-discover]
     paths:
       - 'BibleAI/**'
       - 'BibleAIUITests/**'
       - 'BibleAI.xcodeproj/**'
       - 'BibleAI.xcworkspace/**'
       - 'Podfile*'
+      - 'scripts/tests/**'
       - '.github/workflows/bible-release.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  core:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundled Bible, search, Discover, reminders and saved reading
+        run: bash scripts/reading-core-proof.sh
+      - name: Sharing and invitations
+        run: bash scripts/growth-core-proof.sh
   journeys:
     runs-on: macos-15
     timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        journey: [testReadSaveNoteResumeAndSearch, testAppleSignInCancellation, testZShareAndInvitationJourney, testTodayTranslationAndStudyLibrary]
+        journey: [testReadSaveNoteResumeAndSearch, testAppleSignInCancellation, testZShareAndInvitationJourney, testTodayTranslationAndStudyLibrary, testDiscoverSearchAndSources]
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
@@ -43,7 +53,7 @@ jobs:
           phone=$(xcrun simctl list devices available -j | python3 -c '
           import json, os, sys
           devices = json.load(sys.stdin)["devices"]
-          older = os.environ["JOURNEY"] == "testTodayTranslationAndStudyLibrary"
+          older = os.environ["JOURNEY"] in ("testTodayTranslationAndStudyLibrary", "testDiscoverSearchAndSources")
           family = ".iOS-18-" if older else ".iOS-26-"
           name = "iPhone SE (3rd generation)" if older else "iPhone 17 Pro"
           for runtime in sorted(devices, reverse=True):

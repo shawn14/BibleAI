@@ -23,7 +23,7 @@ struct SettingsView: View {
                         }
                         .accessibilityIdentifier("settings.textSize")
                     }
-                    LabeledContent("Translation", value: "King James Version")
+                    LabeledContent("Translation", value: ReaderEdition.preferred().name)
                 }
                 Section("Daily Reading") {
                     Picker("Reminder", selection: Binding(
@@ -36,8 +36,10 @@ struct SettingsView: View {
                     LabeledContent("Reading Streak", value: StreakStore.shared.currentStreakDescription)
                 }
                 Section {
-                    Text("Opened chapters are cached on this iPhone. New chapters need a connection.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                    NavigationLink("Text and Sources") { ScriptureSourcesView() }
+                        .accessibilityIdentifier("settings.sources")
+                } footer: {
+                    Text("The whole Bible is on this device in three translations. Reading and search work without a connection.")
                 }
                 Section("BibleAI") {
                     NavigationLink("Subscription") { SubscriptionView() }

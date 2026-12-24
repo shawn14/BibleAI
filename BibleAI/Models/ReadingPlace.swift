@@ -1,6 +1,6 @@
 import Foundation
 
-struct ReadingPlace: Codable, Equatable {
+struct ReadingPlace: Codable, Hashable {
     let book: String
     let chapter: Int
     let verse: Int
