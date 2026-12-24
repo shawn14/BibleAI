@@ -21,11 +21,13 @@ Project BibleAI.xcodeproj; CocoaPods workspace BibleAI.xcworkspace; existing Pod
 Use existing RevenueCat integration/config identifiers; never guess product ids, credentials or prices.
 Source declarations in old README are historical, not proof of current behavior.
 
-ScriptureFeedModel/ScriptureChapterStore fetch actual KJV and World English Bible chapters from
-bible-api.com, cache opened chapters per edition, and keep a bounded in-memory window. Never
-invent Scripture or load a complete Bible at launch. Today resumes the next unfinished day and
+BibleAI/Resources/Scripture.db holds the complete KJV, World English Bible and Berean Standard Bible,
+Strong's numbers per verse, dictionary entries and cross-references. ScriptureDatabase reads it; rebuild
+only with scripts/build-scripture-db.py, whose header pins every source commit and license. Never edit
+verse text by hand. ScriptureChapterStore uses it first and keeps bible-api.com only as a fallback.
+Never invent Scripture or load a complete Bible into memory. Today resumes the next unfinished day and
 its last opened chapter. Received passages preserve the personal bookmark. Existing public
-invitations open the KJV reference. WEB shares retain the WEB text and artwork.
+invitations open the KJV reference. WEB and BSB shares retain their own text and artwork.
 
 Gospel Tour day one has four prepared chapter guides. Generated studies use AppleStudy and
 on-device FoundationModels on eligible iOS 26 devices. Saved studies use an atomic device-local

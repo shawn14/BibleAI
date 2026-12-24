@@ -25,6 +25,8 @@ jobs:
         run: bash scripts/growth-core-proof.sh
   journeys:
     runs-on: macos-15
+    permissions:
+      contents: write # publishes qa-evidence/* review branches only
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -75,6 +77,31 @@ jobs:
           xcrun xcresulttool export attachments --path build/ci/Journey.xcresult --output-path build/ci/screens
           xcrun xcresulttool get test-results summary --path build/ci/Journey.xcresult --format json > build/ci/summary.json
           python3 -c 'import json; s=json.load(open("build/ci/summary.json")); assert s["passedTests"] == 1 and s["failedTests"] == 0 and s["skippedTests"] == 0, s'
+      - name: Publish captures for release review
+        if: always()
+        env:
+          JOURNEY: ${{ matrix.journey }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/evidence"; mkdir -p "$out"
+          python3 - "$out" <<'PY'
+          import json, pathlib, re, subprocess, sys
+          source, out = pathlib.Path('build/ci/screens'), pathlib.Path(sys.argv[1])
+          count = 0
+          for test in json.loads((source / 'manifest.json').read_text()):
+              for item in test['attachments']:
+                  file = source / item['exportedFileName']
+                  if file.suffix.lower() != '.png': continue
+                  count += 1
+                  name = re.sub(r'[^A-Za-z0-9-]+', '-', item.get('suggestedHumanReadableName', file.stem))[:50]
+                  subprocess.run(['sips', '-s', 'format', 'jpeg', '-Z', '1200', str(file), '--out',
+                                  str(out / f'{count:02d}-{name}.jpg')], check=True, stdout=subprocess.DEVNULL)
+          PY
+          cp build/ci/summary.json "$out/"
+          cd "$out" && git init -q && git checkout -q -b evidence && git add -A
+          git -c user.name=bibleai-ci -c user.email=ci@bibleai.invalid commit -qm "Captures ${GITHUB_SHA::7} $JOURNEY"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" \
+            "evidence:refs/heads/qa-evidence/${GITHUB_SHA::7}-$JOURNEY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -13,11 +13,11 @@ AppleCharts research stopped at missing CLI dependencies; no review counts were 
 
 ## Current design
 
-- The Bible / Plans / Saved, using native SwiftUI tabs, sheets, search, SF Symbols, and semantic
+- The Bible / Discover / Plans / Saved / Account, using native SwiftUI tabs, sheets, search, SF Symbols, and semantic
   colors. Scripture is the primary reading surface; controls use clear primary/secondary weight.
 - One verse at a time, restored reading place, reference search, save, notes, and sharing.
-  The reader offers KJV and World English Bible, with an edition-specific cache of opened
-  chapters. Switching editions keeps the current verse. The publisher permits redistribution
+  The reader offers KJV, World English Bible and Berean Standard Bible from a bundled database,
+  so reading and word search work offline. Switching editions keeps the current verse. The publisher permits redistribution
   of the unmodified WEB text. [World English Bible rights](https://ebible.org/engwebp/copyright.htm).
 - Continue today’s reading opens the first unfinished day of the most recently read active plan
   at the chapter last opened on this device. Shared passages keep the personal reading place.
@@ -30,6 +30,11 @@ AppleCharts research stopped at missing CLI dependencies; no review counts were 
   source is empty. Prices and trial length come from RevenueCat/store products, never invented copy.
 - Gospel Tour day one includes prepared guides for Matthew 1–2 and Luke 1–2. Readers can save
   these guides and generated studies in their device-local study library.
+- Discover holds references only; the words come from the bundled text. "Read in context" opens a
+  verse without moving the personal bookmark.
+- Cross-references and Hebrew/Greek entries are quoted from the bundled sources on every device and
+  are free. They are labeled apart from generated studies. Generated language and related-passage
+  studies receive those same entries, so the model explains real sources.
 - Generated verse study uses AppleStudy in VerseStudySheet.swift and on-device FoundationModels on eligible
   iOS 26 devices. Legacy AIService is not the current study path. Study is commentary, not a
   validated original-language interlinear source.

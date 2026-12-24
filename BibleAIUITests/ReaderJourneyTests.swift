@@ -268,13 +268,13 @@ final class ReaderJourneyTests: XCTestCase {
         let first = context.firstMatch.identifier
         // Five different verses count as a day of reading.
         for _ in 0..<6 { app.scrollViews["discover.feed"].swipeUp(); sleep(1) }
-        let settled = context.allElementsBoundByIndex.first { $0.isHittable }
-        let open = try XCTUnwrap(settled)
-        XCTAssertNotEqual(open.identifier, first)
+        // Pages load lazily, so an element found by index can point at another verse a moment later.
+        let settled = try XCTUnwrap(context.allElementsBoundByIndex.first { $0.isHittable }?.identifier)
+        XCTAssertNotEqual(settled, first)
         app.buttons["discover.save"].tap()
         capture("discover-peace")
-        let place = open.identifier.replacingOccurrences(of: "discover.context.", with: "")
-        open.tap()
+        let place = settled.replacingOccurrences(of: "discover.context.", with: "")
+        app.buttons[settled].tap()
         let inContext = app.buttons["reader.verse.\(place)"]
         XCTAssertTrue(inContext.waitForExistence(timeout: 10))
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: inContext)], timeout: 8), .completed)
