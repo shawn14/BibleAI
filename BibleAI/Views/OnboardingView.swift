@@ -195,7 +195,7 @@ struct OnboardingView: View {
                       action: redeemTrial) {
                 VStack(alignment: .leading, spacing: 16) {
                     TrialTimeline(days: annualTrial ?? 7, reminderDaysBefore: reminderDays, price: annualPrice)
-                    StudyAvailabilityNote()
+                    StudyAvailabilityNote().padding(.horizontal, 24)
                 }
             }
             .disabled(purchasing)
