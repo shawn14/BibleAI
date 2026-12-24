@@ -31,7 +31,7 @@ struct ScriptureReaderView: View {
                         ProgressView("Opening Scripture…")
                     } else {
                         ContentUnavailableView {
-                            Label("Couldn't open this chapter", systemImage: "wifi.exclamationmark")
+                            Label("Couldn't open this chapter", systemImage: "book.closed")
                         } description: {
                             Text(model.error ?? "Try again, or choose another passage.")
                         } actions: {

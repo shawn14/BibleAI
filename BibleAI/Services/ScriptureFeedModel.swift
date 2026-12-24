@@ -84,7 +84,7 @@ enum ScriptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidPassage: return "That passage isn't in this Bible. Check the book, chapter, and verse."
-        case .unavailable: return "This chapter couldn't be loaded. Check your connection and try again."
+        case .unavailable: return "This chapter couldn't be opened. Try again, or choose another passage."
         }
     }
 }
@@ -120,7 +120,8 @@ final class ScriptureFeedModel: ObservableObject {
 
     func start() async {
         guard verses.isEmpty, !loading else { return }
-        _ = await open(savedPlace ?? .beginning)
+        // Another device may have saved a verse this translation leaves out.
+        _ = await open(savedPlace ?? .beginning, nearest: true)
     }
 
     private var savedPlace: ReadingPlace? {
@@ -128,7 +129,7 @@ final class ScriptureFeedModel: ObservableObject {
     }
 
     func returnToReading() async {
-        _ = await open(savedPlace ?? .beginning, edition: .preferred(in: defaults))
+        _ = await open(savedPlace ?? .beginning, edition: .preferred(in: defaults), nearest: true)
     }
 
     func switchEdition(_ newEdition: ReaderEdition) async {

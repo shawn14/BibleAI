@@ -170,7 +170,7 @@ struct OnboardingView: View {
             }
         case .features:
             IntroPage(title: "Everything you need to go deeper",
-                      subtitle: "Unlock the full BibleAI experience",
+                      subtitle: "What Premium adds, and what stays free",
                       brand: true, onClose: finish, noPaymentDue: annualTrial != nil, footer: true, action: next) {
                 FeatureChecklist()
             }
@@ -540,9 +540,8 @@ private struct ReviewsList: View {
 
 private struct FeatureChecklist: View {
     private let sections: [(String, [String])] = [
-        ("STUDY TOOLS", ["Verse-by-verse deep studies", "\u{201C}Explain it simply\u{201D} studies", "Related Scripture and reference search"]),
-        ("LANGUAGE & CONTEXT", ["Greek & Hebrew key words", "Historical and cultural context", "AI-assisted, read alongside the chapter"]),
-        ("YOUR EXPERIENCE", ["Save your favorite verses and notes", "Guided reading plans", "Pick up right where you left off"])
+        ("WITH PREMIUM", ["Unlimited written studies of any verse", "\u{201C}Explain it simply\u{201D} studies", "Historical context and related Scripture, explained"]),
+        ("FREE FOR EVERYONE", ["The whole Bible offline in three translations", "Greek and Hebrew words and cross-references", "Reading plans, saved verses and notes"])
     ]
     var body: some View {
         ScrollView {

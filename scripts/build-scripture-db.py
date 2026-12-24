@@ -10,12 +10,17 @@ Usage: build-scripture-db.py <folder of source checkouts> <output.db>
 | HebrewLexicon            | openscriptures/HebrewLexicon           | Hebrew Strong's entries     | CC BY 4.0        |
 | strongs-dictionary-xml   | morphgnt/strongs-dictionary-xml        | Greek Strong's entries      | CC0              |
 | bible_databases          | scrollmapper/bible_databases (OpenBible.info data) | cross references | CC BY         |
+| bible_databases          | scrollmapper/bible_databases KJV, KJVPCE | checking the KJV text     | public domain    |
+| Bible-kjv                | aruljohn/Bible-kjv                     | checking the KJV text       | public domain    |
 
 open-bibles is the text that bible-api.com, the app's earlier provider, serves.
-Every verse is copied as published. Nothing here writes or paraphrases Scripture.
+Every verse is copied as published, apart from line-break spaces and the copying errors described in
+correct_kjv. Nothing here writes or paraphrases Scripture.
 """
 import collections
 import csv
+import difflib
+import json
 import pathlib
 import re
 import sqlite3
@@ -26,6 +31,7 @@ import xml.etree.ElementTree as ET
 PINS = {
     'open-bibles': '3c3298f0e12b14f279c3080851e07745d8403d0a', 'morphhb': 'db6c5c9b46b8f39346f10915ddb1a70dcd429901', 'byzantine-majority-text': 'ec71074459e13b7ef9c3831fcc804d5e364f2dfc',
     'HebrewLexicon': '21c9add13bc727d3a951361778e97e3ff7afd1ce', 'strongs-dictionary-xml': 'dd6758b82f46b620804a8ea677d715844679eea1', 'bible_databases': '59b18c5af5845728c275d5b7178ad0d024172b1f',
+    'Bible-kjv': 'a9aa4e55afbb3e095f57e4b14cd1f22c5ee8d7c9',
 }
 # OSIS code, USFX code, Byzantine file name, chapters. Order matches BibleBookInfo.allBooks.
 BOOKS = [row.split() for row in '''
@@ -107,7 +113,10 @@ def read_usfx(path):
         elif name == 've':
             state['at'] = None
         style = (node.get('sfm') or node.get('style') or '').rstrip('0123456789')
-        if name not in ('f', 'x', 'fig', 's', 'd', 'h', 'toc', 'id', 'rem', 'v', 've', 'c') and style not in headings:
+        # The Berean text opens Zechariah 12:1 inside a heading, so a heading that starts a verse is read.
+        opens_verse = name in ('s', 'd') and any(local(child) == 'v' for child in node)
+        if opens_verse or (name not in ('f', 'x', 'fig', 's', 'd', 'h', 'toc', 'id', 'rem', 'v', 've', 'c')
+                           and style not in headings):
             add(node.text)
             for child in node:
                 walk(child)
@@ -116,6 +125,58 @@ def read_usfx(path):
 
     walk(ET.parse(path).getroot())
     return {k: squash(v) for k, v in verses.items() if squash(v)}
+
+
+def read_json(path):
+    books = json.loads(path.read_text(encoding='utf-8'))['books'][:66]
+    return {key(number, chapter['chapter'], verse['verse']): squash(verse['text'])
+            for number, book in enumerate(books, start=1) for chapter in book['chapters'] for verse in chapter['verses']}
+
+
+def letters(text):
+    return re.sub(r"[^a-z]", '', text.lower().replace('æ', 'ae'))
+
+
+def read_chapters(folder):
+    """One JSON file per book, as in Bible-kjv."""
+    names = json.loads((folder / 'Books.json').read_text(encoding='utf-8'))
+    books = [json.loads((folder / f"{name.replace(' ', '')}.json").read_text(encoding='utf-8')) for name in names]
+    return {key(number, int(chapter['chapter']), int(verse['verse'])): squash(verse['text'])
+            for number, book in enumerate(books, start=1) for chapter in book['chapters'] for verse in chapter['verses']}
+
+
+def correct_kjv(kjv, copies):
+    """Repair copying errors in the KJV file, such as a repeated clause in Ezekiel 17:24.
+
+    Only a verse whose wording is found in none of three other published copies, while all three agree with
+    each other, takes their text. Capitals such as LORD, which those copies lack, are kept from the KJV file.
+    """
+    fixed = {}
+    for verse, text in kjv.items():
+        others = {letters(copy[verse]) for copy in copies}
+        if letters(text) in others:
+            continue
+        assert len(others) == 1, f'{verse}: the other copies disagree too'
+        ours, theirs = text.split(), copies[0][verse].split()
+        matcher = difflib.SequenceMatcher(None, [letters(w) for w in ours], [letters(w) for w in theirs], False)
+        for a, c, size in matcher.get_matching_blocks():
+            for offset in range(size):
+                capitals = iter(re.sub(r'[^A-Za-z]', '', ours[a + offset]))
+                theirs[c + offset] = re.sub(r'[A-Za-z]', lambda _: next(capitals), theirs[c + offset])
+        fixed[verse] = ' '.join(theirs).replace('–', '-')
+        assert letters(fixed[verse]) in others
+    return fixed
+
+
+def tidy(text):
+    """Close the gaps left where a source breaks a line inside a verse. Letters are never changed."""
+    result = re.sub(r'\s*—\s*', '—', text)
+    result = re.sub(r'\s+([,.;:?!)])', r'\1', result)
+    result = re.sub(r'([(“‘])\s+', r'\1', result)
+    result = re.sub(r'\s+([”])', r'\1', result)
+    result = re.sub(r'([,;:?!])(?=[A-Za-z])', r'\1 ', result)
+    assert letters(result) == letters(text)
+    return result
 
 
 def read_hebrew(folder):
@@ -224,6 +285,11 @@ def main():
     kjv = read_osis(root / 'open-bibles/eng-kjv.osis.xml')
     web = read_usfx(root / 'open-bibles/eng-web.usfx.xml')
     bsb = read_usfx(root / 'open-bibles/eng-bsb.usfx.xml')
+    copies = root / 'bible_databases/formats/json'
+    corrected = correct_kjv(kjv, [read_json(copies / 'KJV.json'), read_json(copies / 'KJVPCE.json'),
+                                 read_chapters(root / 'Bible-kjv')])
+    kjv.update(corrected)
+    kjv, web, bsb = ({verse: tidy(text) for verse, text in edition.items()} for edition in (kjv, web, bsb))
     words = {**read_hebrew(root / 'morphhb/wlc'),
              **read_greek(root / 'byzantine-majority-text/editions/rp2018-2023/csv/strongs/no-parsing')}
     lexicon = read_lexicon(root)
@@ -246,7 +312,7 @@ def main():
     db.commit()
     db.execute('VACUUM')
     db.close()
-    print(f'{len(kjv)} KJV, {len(web)} WEB, {len(bsb)} BSB verses; {len(references)} with references; '
+    print(f'{len(corrected)} KJV verses corrected; {len(kjv)} KJV, {len(web)} WEB, {len(bsb)} BSB verses; {len(references)} with references; '
           f'{sum(bool(words.get(v)) for v in kjv)} with original words; {len(used)} lexicon entries; '
           f'{output.stat().st_size / 1e6:.1f} MB')
 

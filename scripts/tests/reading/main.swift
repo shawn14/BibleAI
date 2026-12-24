@@ -30,6 +30,30 @@ struct ReadingProof {
                 }
             }
         }
+        // Verses these translations leave out on purpose. Any other gap means text was lost.
+        let omitted: [ReaderEdition: Set<String>] = [
+            .web: ["Luke 17:36", "Acts 8:37", "Acts 15:34", "Acts 24:7", "Romans 16:25", "Romans 16:26", "Romans 16:27"],
+            .bsb: ["Matthew 17:21", "Matthew 18:11", "Matthew 23:14", "Mark 7:16", "Mark 9:44", "Mark 9:46", "Mark 11:26",
+                   "Mark 15:28", "Luke 17:36", "Luke 23:17", "John 5:4", "Acts 8:37", "Acts 15:34", "Acts 24:7",
+                   "Acts 28:29", "Romans 16:24"]
+        ]
+        for edition in ReaderEdition.allCases where edition != .kjv {
+            var missing: Set<String> = []
+            for book in BibleBookInfo.allBooks {
+                for number in 1...book.chapterCount {
+                    let present = Set(try await store.chapter(book: book.name, number: number, edition: edition).map(\.verse))
+                    for verse in try await store.chapter(book: book.name, number: number, edition: .kjv)
+                    where !present.contains(verse.verse) { missing.insert("\(book.name) \(number):\(verse.verse)") }
+                }
+            }
+            try check(missing == omitted[edition], "\(edition.rawValue) has every verse it should \(missing.symmetricDifference(omitted[edition] ?? []).sorted())")
+        }
+        func kjv(_ book: String, _ chapter: Int, _ verse: Int) -> String {
+            bible.verse(at: ReadingPlace(book: book, chapter: chapter, verse: verse), edition: .kjv)?.text ?? ""
+        }
+        try check(kjv("Ezekiel", 17, 24).components(separatedBy: "brought down the high tree").count == 2
+                  && kjv("1 Chronicles", 11, 2).components(separatedBy: "ruler over my people Israel").count == 2
+                  && kjv("Genesis", 50, 23).contains("the son of Manasseh"), "copying errors in the KJV source are corrected")
         try check(chapters == 1_189 * 3, "all 1,189 chapters open offline in all three translations")
         try check(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("unused").path),
                   "no chapter fell back to the provider")
