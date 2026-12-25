@@ -540,8 +540,8 @@ private struct ReviewsList: View {
 
 private struct FeatureChecklist: View {
     private let sections: [(String, [String])] = [
-        ("WITH PREMIUM", ["Unlimited written studies of any verse", "\u{201C}Explain it simply\u{201D} studies", "Historical context and related Scripture, explained"]),
-        ("FREE FOR EVERYONE", ["The whole Bible offline in three translations", "Greek and Hebrew words and cross-references", "Reading plans, saved verses and notes"])
+        ("WITH PREMIUM", ["Unlimited written studies of any verse", "Including \u{201C}Explain it simply\u{201D}, context and related Scripture"]),
+        ("FREE FOR EVERYONE", ["The whole Bible offline in three translations", "Greek and Hebrew words and cross-references", "Five written studies a day on supported devices", "Reading plans, saved verses and notes"])
     ]
     var body: some View {
         ScrollView {

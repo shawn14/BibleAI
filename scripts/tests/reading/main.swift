@@ -53,7 +53,8 @@ struct ReadingProof {
         }
         try check(kjv("Ezekiel", 17, 24).components(separatedBy: "brought down the high tree").count == 2
                   && kjv("1 Chronicles", 11, 2).components(separatedBy: "ruler over my people Israel").count == 2
-                  && kjv("Genesis", 50, 23).contains("the son of Manasseh"), "copying errors in the KJV source are corrected")
+                  && kjv("Genesis", 50, 23).contains("the son of Manasseh")
+                  && kjv("Psalms", 7, 1).hasPrefix("O LORD my God"), "copying errors in the KJV source are corrected")
         try check(chapters == 1_189 * 3, "all 1,189 chapters open offline in all three translations")
         try check(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("unused").path),
                   "no chapter fell back to the provider")

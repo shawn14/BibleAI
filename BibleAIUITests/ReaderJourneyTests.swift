@@ -138,12 +138,21 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons["Add a Note"].tap()
         let note = app.textViews["note.text"]
         note.tap()
+        // A slow simulator can drop keystrokes while the keyboard is still arriving.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
         note.typeText("My WEB reading")
+        let typed = NSPredicate(format: "value CONTAINS %@", "My WEB reading")
+        let kept = XCTWaiter.wait(for: [expectation(for: typed, evaluatedWith: note)], timeout: 15)
+        if kept != .completed { capture("note-typing") }
+        XCTAssertEqual(kept, .completed, "Note shows: \(String(describing: note.value))")
         app.buttons["note.save"].tap()
         tab("Saved", in: app).tap()
         let savedWeb = app.buttons["saved.verse.John|3|16|WEB"]
         XCTAssertTrue(savedWeb.waitForExistence(timeout: 8))
-        XCTAssertTrue(savedWeb.label.contains("one and only Son") && savedWeb.label.contains("My WEB reading"))
+        let row = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "one and only Son", "My WEB reading")
+        let listed = XCTWaiter.wait(for: [expectation(for: row, evaluatedWith: savedWeb)], timeout: 10)
+        capture("saved-web-note")
+        XCTAssertEqual(listed, .completed, "Saved row reads: \(savedWeb.label)")
 
         tab("Plans", in: app).tap()
         openPlan("Gospel Tour", in: app)
@@ -390,6 +399,12 @@ final class ReaderJourneyTests: XCTestCase {
             XCTAssertEqual(status.label, "Free plan", "Pending restore must not claim Premium")
             capture("account-restore-pending")
             print("RESTORE_BOUNDARY StoreKit still pending; paid restoration remains unverified")
+        }
+        // Restoring can raise Apple's own sign-in alert, which covers the app until it is cancelled.
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for name in ["Cancel", "Not Now"] where system.alerts.buttons[name].waitForExistence(timeout: 3) {
+            capture("apple-account-alert")
+            system.alerts.buttons[name].tap()
         }
         app.navigationBars.buttons.firstMatch.tap()
         let readingSettings = app.buttons["account.settings"]

@@ -149,7 +149,7 @@ def correct_kjv(kjv, copies):
     """Repair copying errors in the KJV file, such as a repeated clause in Ezekiel 17:24.
 
     Only a verse whose wording is found in none of three other published copies, while all three agree with
-    each other, takes their text. Capitals such as LORD, which those copies lack, are kept from the KJV file.
+    each other, takes their text. Capitals such as LORD are kept from the KJV file, because two of those copies lack them.
     """
     fixed = {}
     for verse, text in kjv.items():
@@ -165,6 +165,25 @@ def correct_kjv(kjv, copies):
                 theirs[c + offset] = re.sub(r'[A-Za-z]', lambda _: next(capitals), theirs[c + offset])
         fixed[verse] = ' '.join(theirs).replace('–', '-')
         assert letters(fixed[verse]) in others
+    return fixed
+
+
+# Capitals the rule above can't see, because it compares letters only. LORD and GOD in capitals stand for the
+# Hebrew name of God. In each verse the Hebrew source and the Bible-kjv copy both contradict the KJV file.
+# Other differences in capitals are left alone: the copies disagree with each other too often to follow.
+CAPITALS = {
+    '1Chr.9.20': ('the Lord was', 'the LORD was'), '1Chr.9.23': ('of the Lord,', 'of the LORD,'),
+    'Ps.7.1': ('O Lord my God', 'O LORD my God'), 'Ps.68.20': ('unto God the Lord', 'unto GOD the Lord'),
+    'Ps.106.48': ('the Lord God', 'the LORD God'), 'Isa.3.15': ('the LORD GOD', 'the Lord GOD'),
+}
+
+
+def correct_capitals(kjv, copy):
+    fixed = {}
+    for reference, (wrong, right) in CAPITALS.items():
+        verse = osis_key(reference)
+        assert kjv[verse].count(wrong) == 1 and right in copy[verse], reference
+        fixed[verse] = kjv[verse].replace(wrong, right)
     return fixed
 
 
@@ -289,6 +308,7 @@ def main():
     corrected = correct_kjv(kjv, [read_json(copies / 'KJV.json'), read_json(copies / 'KJVPCE.json'),
                                  read_chapters(root / 'Bible-kjv')])
     kjv.update(corrected)
+    kjv.update(correct_capitals(kjv, read_chapters(root / 'Bible-kjv')))
     kjv, web, bsb = ({verse: tidy(text) for verse, text in edition.items()} for edition in (kjv, web, bsb))
     words = {**read_hebrew(root / 'morphhb/wlc'),
              **read_greek(root / 'byzantine-majority-text/editions/rp2018-2023/csv/strongs/no-parsing')}
