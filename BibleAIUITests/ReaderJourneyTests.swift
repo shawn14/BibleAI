@@ -22,7 +22,7 @@ final class ReaderJourneyTests: XCTestCase {
         let note = app.textViews["note.text"]
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         note.tap()
-        note.typeText("A quiet moment with Scripture.")
+        write("A quiet moment with Scripture.", in: note)
         app.buttons["note.save"].tap()
         assertSavedNote(app, equals: "A quiet moment with Scripture.")
         print("INTERACTION_ASSERTED reader.save")
@@ -140,11 +140,8 @@ final class ReaderJourneyTests: XCTestCase {
         note.tap()
         // A slow simulator can drop keystrokes while the keyboard is still arriving.
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
-        note.typeText("My WEB reading")
-        let typed = NSPredicate(format: "value CONTAINS %@", "My WEB reading")
-        let kept = XCTWaiter.wait(for: [expectation(for: typed, evaluatedWith: note)], timeout: 15)
-        if kept != .completed { capture("note-typing") }
-        XCTAssertEqual(kept, .completed, "Note shows: \(String(describing: note.value))")
+        write("My WEB reading", in: note)
+        capture("note-typing")
         app.buttons["note.save"].tap()
         tab("Saved", in: app).tap()
         let savedWeb = app.buttons["saved.verse.John|3|16|WEB"]
@@ -659,6 +656,16 @@ final class ReaderJourneyTests: XCTestCase {
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let bar = app.tabBars.buttons[name]
         return bar.exists ? bar : app.buttons[name].firstMatch
+    }
+
+    /// A slow simulator can drop keystrokes, so read the note back and type it again if any are missing.
+    private func write(_ text: String, in note: XCUIElement) {
+        let complete = NSPredicate(format: "value == %@", text)
+        for _ in 0..<4 where (note.value as? String) != text {
+            note.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: ((note.value as? String) ?? "").count) + text)
+            _ = XCTWaiter.wait(for: [expectation(for: complete, evaluatedWith: note)], timeout: 5)
+        }
+        XCTAssertEqual(note.value as? String, text)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
