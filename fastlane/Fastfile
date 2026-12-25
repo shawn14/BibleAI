@@ -98,7 +98,7 @@ platform :ios do
   lane :submit_committed do |options|
     version = options.fetch(:version).to_s
     build = options.fetch(:build).to_s
-    UI.user_error!("This lane only submits 2.0.4 (12)") unless version == '2.0.4' && build == '12'
+    UI.user_error!("This lane only submits 2.0.4 (12) or 2.1.0 (13)") unless [%w[2.0.4 12], %w[2.1.0 13]].include?([version, build])
     shared = File.expand_path('~/projects/fastlane-configs/scripts/check_subscription_state.rb')
     sh("BUNDLE_ID=com.shawncarpenter.bibleai-companion ASC_APP_ID=6756225286 REQUIRE_SUB=1 ruby #{shared}")
     key = app_store_connect_api_key(key_id: '6T6GWQ6BW7',

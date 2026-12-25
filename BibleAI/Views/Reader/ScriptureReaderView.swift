@@ -193,8 +193,13 @@ struct ScriptureReaderView: View {
                 .task(id: model.scrollRequest) {
                     guard let target = model.scrollRequest, sheet != .passage else { return }
                     await Task.yield()
-                    guard !Task.isCancelled, model.scrollRequest == target else { return }
-                    proxy.scrollTo(target.place.id, anchor: .center)
+                    // Verses above the target are sized only once they're laid out, so one jump deep into a
+                    // chapter can land on a neighbour. Repeat it while the layout settles.
+                    for pause in [100, 250, 0] {
+                        guard !Task.isCancelled, model.scrollRequest == target else { return }
+                        proxy.scrollTo(target.place.id, anchor: .center)
+                        do { try await Task.sleep(for: .milliseconds(pause)) } catch { return }
+                    }
                 }
                 .overlay { if model.loading { ProgressView("Opening passage…").padding().background(.regularMaterial) } }
                 .accessibilityIdentifier("reader.feed")

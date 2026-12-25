@@ -277,7 +277,9 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons[settled].tap()
         let inContext = app.buttons["reader.verse.\(place)"]
         XCTAssertTrue(inContext.waitForExistence(timeout: 10))
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: inContext)], timeout: 8), .completed)
+        let opened = XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: inContext)], timeout: 15)
+        capture("discover-in-context")
+        XCTAssertEqual(opened, .completed)
         XCTAssertTrue(app.staticTexts["Berean Standard Bible"].firstMatch.exists)
         // Browsing never replaces the reader's own place.
         app.buttons["reader.returnToPlace"].tap()

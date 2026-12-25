@@ -15,7 +15,7 @@ Branch `claude/offline-study-discover`. Not merged, archived, uploaded or submit
   passed. The new Discover check bound to a list position that moved; it now binds to the verse. The
   sharing journey timed out waiting for the second system share sheet and passed unchanged on the next run.
 - Still needed: an independent review recorded in `docs/testing/build13-qa-signoff.md`, then
-  `merge_offline_release`, `testflight`, and a 2.1.0 submission lane (the current one accepts only 2.0.4).
+  `merge_offline_release`, `testflight`, and a 2.1.0 submission lane (added: `create_version_210`, `set_copy_210`, `submit_review_210`).
 - Unverified: Apple Intelligence output with the new sources, reminder delivery, iPad layout, largest
   text sizes on Discover, purchases, and two-device sync of Berean Standard Bible verses.
 

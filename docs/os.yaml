@@ -62,10 +62,13 @@ canonical_scripts:
   preview_video: bash scripts/preview-video.sh
   testflight_check: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/testflight.mjs && cat scripts/asc/testflight.out.json
   submit_review: cd ~/projects/fastlane-configs && fastlane submit_review app:bibleai version:2.0.3 build:11
-  inspect_release_204: RELEASE_PHASE=inspect node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && cat scripts/asc/release-204-preflight.out.json
-  create_version_204: RELEASE_PHASE=before-create node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/create-version.mjs
+  inspect_release_210: RELEASE_VERSION=2.1.0 RELEASE_BUILD=13 RELEASE_PHASE=inspect node scripts/asc/asc.mjs scripts/asc/release-preflight.mjs && cat scripts/asc/release-preflight.out.json
+  create_version_210: RELEASE_VERSION=2.1.0 RELEASE_BUILD=13 RELEASE_PHASE=before-create node scripts/asc/asc.mjs scripts/asc/release-preflight.mjs && ASC_VERSION=2.1.0 node scripts/asc/asc.mjs scripts/asc/create-version.mjs
+  set_copy_210: ASC_VERSION=2.1.0 node scripts/asc/asc.mjs scripts/asc/set-copy.mjs
+  submit_review_210: RELEASE_VERSION=2.1.0 RELEASE_BUILD=13 RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-preflight.mjs && FASTLANE_SKIP_UPDATE_CHECK=1 fastlane ios submit_committed version:2.1.0 build:13
+  create_version_204: RELEASE_VERSION=2.0.4 RELEASE_BUILD=12 RELEASE_PHASE=before-create node scripts/asc/asc.mjs scripts/asc/release-preflight.mjs && ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/create-version.mjs
   set_copy_204: ASC_VERSION=2.0.4 node scripts/asc/asc.mjs scripts/asc/set-copy.mjs
-  submit_review_204: RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-204-preflight.mjs && FASTLANE_SKIP_UPDATE_CHECK=1 fastlane ios submit_committed version:2.0.4 build:12
+  submit_review_204: RELEASE_VERSION=2.0.4 RELEASE_BUILD=12 RELEASE_PHASE=before-submit node scripts/asc/asc.mjs scripts/asc/release-preflight.mjs && FASTLANE_SKIP_UPDATE_CHECK=1 fastlane ios submit_committed version:2.0.4 build:12
   version_check: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/version-check.mjs && cat scripts/asc/version-check.out.json
   ipad_shots: bash scripts/ipad-shots.sh
   review_media: PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/review-media.mjs && cat scripts/asc/review-media.out.json
@@ -86,7 +89,7 @@ canonical_scripts:
   listing_push: cd ~/projects/fastlane-configs && fastlane bibleai_listing mode:push version:2.0.1 && cd ~/projects/BibleAI && PATH=/opt/homebrew/bin:/usr/local/bin:$PATH node scripts/asc/asc.mjs scripts/asc/media.mjs && cat scripts/asc/media.out.json
 mac_runner:
   timeout_minutes: 30
-  ask_first: [create_version_204, set_copy_204, submit_review_204, merge_offline_release, merge_reading_release, publish_reading_source, merge_streak_release, apply_streak_listing, publish_streak_source, create_version, cancel_review, publish_account_branch,enable_apple_account,prepare_account_device,publish_growth, apply_rebrand, testflight, listing_push, publish_review_branch, apply_aso, resume_aso_videos, submit_review, store_assets, swap_to_201]
+  ask_first: [create_version_210, set_copy_210, submit_review_210, create_version_204, set_copy_204, submit_review_204, merge_offline_release, merge_reading_release, publish_reading_source, merge_streak_release, apply_streak_listing, publish_streak_source, create_version, cancel_review, publish_account_branch,enable_apple_account,prepare_account_device,publish_growth, apply_rebrand, testflight, listing_push, publish_review_branch, apply_aso, resume_aso_videos, submit_review, store_assets, swap_to_201]
 capabilities:
   - ~/projects/CAPABILITIES.md (mac-run native execution)
   - ~/projects/my-ai-brain/playbooks/interaction-verification.md
