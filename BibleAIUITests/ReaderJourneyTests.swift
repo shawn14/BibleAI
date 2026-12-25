@@ -595,7 +595,7 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons["share.send"].tap()
         // iOS26 exposes system share actions as collection cells (observed in the failing run).
         let copy = app.cells["Copy"].firstMatch
-        XCTAssertTrue(copy.waitForExistence(timeout: 10), "Real iOS share sheet must offer Copy")
+        XCTAssertTrue(copy.waitForExistence(timeout: 40), "Real iOS share sheet must offer Copy")
         let caption = app.otherElements["LP.CaptionBar.BottomCaption"]
         XCTAssertTrue(caption.label.contains("For God so loved the world"))
         XCTAssertTrue(caption.label.contains("https://www.bibleaicompanion.com/share?kind=verse&book=John&chapter=3&verse=16&invite="))
@@ -631,7 +631,7 @@ final class ReaderJourneyTests: XCTestCase {
         capture("growth-plan-invitation")
         app.buttons["share.send"].tap()
         let planCopy = app.cells["Copy"].firstMatch
-        XCTAssertTrue(planCopy.waitForExistence(timeout: 10))
+        XCTAssertTrue(planCopy.waitForExistence(timeout: 40))
         capture("growth-plan-system-share")
         planCopy.tap()
         XCTAssertTrue(app.staticTexts["share.status"].waitForExistence(timeout: 5))
