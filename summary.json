@@ -1,0 +1,49 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "FD909760-1CCA-4103-9DF8-B83879C231FD",
+        "deviceName" : "iPhone SE (3rd generation)",
+        "modelName" : "iPhone SE (3rd generation)",
+        "osBuildNumber" : "22G86",
+        "osVersion" : "18.6",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "BibleAIReaderTests · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1798157818.307,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798157429.477,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\")",
+      "targetName" : "BibleAIUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "ReaderJourneyTests/testDiscoverSearchAndSources()",
+      "testIdentifierURL" : "test://com.apple.xcode/BibleAI/BibleAIUITests/ReaderJourneyTests/testDiscoverSearchAndSources",
+      "testName" : "testDiscoverSearchAndSources()"
+    }
+  ],
+  "title" : "Test - BibleAIReaderTests",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}
