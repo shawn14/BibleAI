@@ -1,0 +1,49 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "364BE462-64FB-4DF8-8207-68405537E436",
+        "deviceName" : "iPhone 17 Pro",
+        "modelName" : "iPhone 17 Pro",
+        "osBuildNumber" : "23C54",
+        "osVersion" : "26.2",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "BibleAIReaderTests · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1798161133.987,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798160588.094,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed",
+      "targetName" : "BibleAIUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "ReaderJourneyTests/testZShareAndInvitationJourney()",
+      "testIdentifierURL" : "test://com.apple.xcode/BibleAI/BibleAIUITests/ReaderJourneyTests/testZShareAndInvitationJourney",
+      "testName" : "testZShareAndInvitationJourney()"
+    }
+  ],
+  "title" : "Test - BibleAIReaderTests",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}
