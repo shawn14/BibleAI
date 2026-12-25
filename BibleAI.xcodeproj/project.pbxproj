@@ -65,6 +65,11 @@
 		D7735E710058933A7AA8C2D3 /* RevenueCatManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8167941F7A659EC50F35A4B3 /* RevenueCatManager.swift */; };
 		D786AD1AF80CB298F3A0116B /* ScriptureFeedModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B36EF96152EA9339F60590D /* ScriptureFeedModel.swift */; };
 		FA6D8D31DF6CFA7ED5AFCC9F /* SharedScriptureLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B49EC0E18D60AD713068BBB /* SharedScriptureLink.swift */; };
+		3BE490575120E88CCCAC3683 /* ScriptureDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913F213190E6FAFCBE096D8E /* ScriptureDatabase.swift */; };
+		E25C8C9020FDCB5AD959BE0F /* DiscoverFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 223312AF574289C3243A8E1E /* DiscoverFeed.swift */; };
+		EC6358DE493E71E969B38C3B /* DiscoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14A9C905161538F9F5B7847D /* DiscoverView.swift */; };
+		5846E857E611EF23D83A1778 /* VerseSourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35CFCD5BD17DEA84FC7BF1AF /* VerseSourcesView.swift */; };
+		B7C1B5B81BACF82E4ED318A5 /* Scripture.db in Resources */ = {isa = PBXBuildFile; fileRef = 42E6DDB958724F98505D4B90 /* Scripture.db */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -142,6 +147,11 @@
 		DDDAA9AC5E5DE95E03CA02FB /* AccountView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		E0E7F85FDB3F161F44CE316D /* VerseStudySheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VerseStudySheet.swift; sourceTree = "<group>"; };
 		DE1B017B46ED4674B9000004 /* ChapterStudyGuide.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChapterStudyGuide.swift; sourceTree = "<group>"; };
+		913F213190E6FAFCBE096D8E /* ScriptureDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptureDatabase.swift; sourceTree = "<group>"; };
+		223312AF574289C3243A8E1E /* DiscoverFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverFeed.swift; sourceTree = "<group>"; };
+		14A9C905161538F9F5B7847D /* DiscoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverView.swift; sourceTree = "<group>"; };
+		35CFCD5BD17DEA84FC7BF1AF /* VerseSourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerseSourcesView.swift; sourceTree = "<group>"; };
+		42E6DDB958724F98505D4B90 /* Scripture.db */ = {isa = PBXFileReference; lastKnownFileType = file; path = Resources/Scripture.db; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -214,6 +224,7 @@
 		BA5000002 /* BibleAI */ = {
 			isa = PBXGroup;
 			children = (
+				42E6DDB958724F98505D4B90 /* Scripture.db */,
 				BA2000001 /* BibleAIApp.swift */,
 				BA2000002 /* ContentView.swift */,
 				BA2000020 /* Config.swift */,
@@ -257,6 +268,7 @@
 		BA5000005 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				14A9C905161538F9F5B7847D /* DiscoverView.swift */,
 				BA2000012 /* ChatView.swift */,
 				BA2000013 /* ConversationListView.swift */,
 				BA2000014 /* SettingsView.swift */,
@@ -289,6 +301,8 @@
 		BA5000007 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				223312AF574289C3243A8E1E /* DiscoverFeed.swift */,
+				913F213190E6FAFCBE096D8E /* ScriptureDatabase.swift */,
 				BA2000008 /* AIService.swift */,
 				BA2000009 /* BibleService.swift */,
 				BA2000010 /* ConversationService.swift */,
@@ -332,6 +346,7 @@
 		F558F99AB6C266311DF19417 /* Reader */ = {
 			isa = PBXGroup;
 			children = (
+				35CFCD5BD17DEA84FC7BF1AF /* VerseSourcesView.swift */,
 				284A594FCAAD1416944D1380 /* ScriptureReaderView.swift */,
 				C2D61BB71A9AE93065665082 /* PassagePickerView.swift */,
 				E0E7F85FDB3F161F44CE316D /* VerseStudySheet.swift */,
@@ -420,6 +435,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B7C1B5B81BACF82E4ED318A5 /* Scripture.db in Resources */,
 				BA1000003 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -480,6 +496,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5846E857E611EF23D83A1778 /* VerseSourcesView.swift in Sources */,
+				EC6358DE493E71E969B38C3B /* DiscoverView.swift in Sources */,
+				E25C8C9020FDCB5AD959BE0F /* DiscoverFeed.swift in Sources */,
+				3BE490575120E88CCCAC3683 /* ScriptureDatabase.swift in Sources */,
 				BA1000002 /* ContentView.swift in Sources */,
 				BA1000001 /* BibleAIApp.swift in Sources */,
 				BA1000004 /* Message.swift in Sources */,
@@ -715,7 +735,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = BibleAI/BibleAI.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = BYRK5RUS4U;
@@ -732,7 +752,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.4;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shawncarpenter.bibleai-companion";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -750,7 +770,7 @@
 				CODE_SIGN_ENTITLEMENTS = BibleAI/BibleAI.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = BYRK5RUS4U;
@@ -767,7 +787,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.4;
+				MARKETING_VERSION = 2.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.shawncarpenter.bibleai-companion";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "com.shawncarpenter.bibleai-companion AppStore 1793740279";

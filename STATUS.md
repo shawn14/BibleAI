@@ -1,3 +1,24 @@
+# BibleAI 2.1.0 (13) candidate — December 24, 2026
+
+Branch `claude/offline-study-discover`. Not merged, archived, uploaded or submitted.
+
+- The KJV, World English Bible and Berean Standard Bible are bundled in `BibleAI/Resources/Scripture.db`.
+  Reading and word search work offline. `scripts/build-scripture-db.py` pins each source and its license.
+- Verse Study shows cross-references and Hebrew or Greek dictionary entries on every device, free and
+  apart from Apple Intelligence studies. Generated language and related-passage studies now receive
+  those entries as their source.
+- Discover tab: 221 references in 12 topics, a verse of the day, and Read in Context, which leaves the
+  personal bookmark alone. Daily reminders carry that verse. Five verses in a day count toward the streak.
+- The plan screens now say when written studies can't run on the device, before a purchase.
+- Prices, products and trial terms are unchanged. Listing copy in `docs/aso/en-US` is updated, not pushed.
+- [First run](https://github.com/shawn14/BibleAI/actions/runs/51670220408): core checks and three journeys
+  passed. The new Discover check bound to a list position that moved; it now binds to the verse. The
+  sharing journey timed out waiting for the second system share sheet and passed unchanged on the next run.
+- Still needed: an independent review recorded in `docs/testing/build13-qa-signoff.md`, then
+  `merge_offline_release`, `testflight`, and a 2.1.0 submission lane (added: `create_version_210`, `set_copy_210`, `submit_review_210`).
+- Unverified: Apple Intelligence output with the new sources, reminder delivery, iPad layout, largest
+  text sizes on Discover, purchases, and two-device sync of Berean Standard Bible verses.
+
 # BibleAI 2.0.4 (12) TestFlight candidate — November 9, 2026
 
 All four iPhone simulator journeys passed on the versioned Today reading source
@@ -36,6 +57,8 @@ for Apple’s processing and internal testing state. [QA sign-off](docs/testing/
 - These changes are on the feature branch for a future release. The existing 2.0.3
   submission is separate. Physical Apple Intelligence generation and two-device iCloud
   sync remain unverified.
+
+**Release state, December 24.** Build 13 passed CI run 51700551318 and an independent review (`docs/testing/build13-qa-signoff.md`). Next, from clean main on the Mac: `testflight`, `testflight_check`, `create_version_210`, `set_copy_210`, `submit_review_210`. Nothing has been uploaded.
 
 ## 2.0.3 submitted for review — November 9, 2026
 

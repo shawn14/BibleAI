@@ -28,7 +28,10 @@ struct BibleAIApp: App {
                 .environmentObject(revenueCatManager)
                 .environmentObject(appleAccount)
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await appleAccount.refreshCredential() } }
+                    if phase == .active {
+                        Task { await appleAccount.refreshCredential() }
+                        Task { await DailyReminder.refresh() }
+                    }
                 }
         }
     }

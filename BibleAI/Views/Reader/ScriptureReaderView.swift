@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ScriptureReaderView: View {
     @Binding var requestedPlace: ReadingPlace?
+    var requestedEdition = ReaderEdition.kjv
     var isActive = true
     @StateObject private var model = ScriptureFeedModel()
     @StateObject private var highlights = HighlightService.shared
@@ -30,9 +31,9 @@ struct ScriptureReaderView: View {
                         ProgressView("Opening Scripture…")
                     } else {
                         ContentUnavailableView {
-                            Label("Couldn't open this chapter", systemImage: "wifi.exclamationmark")
+                            Label("Couldn't open this chapter", systemImage: "book.closed")
                         } description: {
-                            Text(model.error ?? "Connect to the internet to open a chapter for the first time.")
+                            Text(model.error ?? "Try again, or choose another passage.")
                         } actions: {
                             Button("Try Again") { Task { await model.start() } }
                                 .buttonStyle(.borderedProminent)
@@ -78,7 +79,8 @@ struct ScriptureReaderView: View {
             }
             .task(id: isActive) { if isActive { await openRequestedPassage() } }
             .onChange(of: requestedPlace) { _, _ in if isActive { Task { await openRequestedPassage() } } }
-            .onChange(of: model.visibleID) { _, _ in
+            .onChange(of: model.visibleID) { _, id in
+                if isActive, let id { StreakStore.shared.recordVerse(id) }
                 if sheet != .passage && pickedPassage == nil { Task { await model.didScroll() } }
             }
             .sheet(item: $sheet, onDismiss: {
@@ -90,7 +92,7 @@ struct ScriptureReaderView: View {
                 case .share:
                     if let verse = model.current { ScriptureShareView(verse: verse) }
                 case .passage:
-                    PassagePickerView { place in
+                    PassagePickerView(edition: model.edition) { place in
                         guard await model.open(place, asSharedPassage: model.isReadingSharedPassage) else { return false }
                         pickedPassage = model.scrollRequest
                         return true
@@ -191,8 +193,13 @@ struct ScriptureReaderView: View {
                 .task(id: model.scrollRequest) {
                     guard let target = model.scrollRequest, sheet != .passage else { return }
                     await Task.yield()
-                    guard !Task.isCancelled, model.scrollRequest == target else { return }
-                    proxy.scrollTo(target.place.id, anchor: .center)
+                    // Verses above the target are sized only once they're laid out, so one jump deep into a
+                    // chapter can land on a neighbour. Repeat it while the layout settles.
+                    for pause in [100, 250, 0] {
+                        guard !Task.isCancelled, model.scrollRequest == target else { return }
+                        proxy.scrollTo(target.place.id, anchor: .center)
+                        do { try await Task.sleep(for: .milliseconds(pause)) } catch { return }
+                    }
                 }
                 .overlay { if model.loading { ProgressView("Opening passage…").padding().background(.regularMaterial) } }
                 .accessibilityIdentifier("reader.feed")
@@ -283,7 +290,7 @@ struct ScriptureReaderView: View {
 
     private func openRequestedPassage() async {
         if let place = requestedPlace {
-            if await model.open(place, asSharedPassage: true, edition: .kjv) {
+            if await model.open(place, asSharedPassage: true, edition: requestedEdition) {
                 requestedPlace = nil
                 if let invite = GrowthStore.shared.acceptedInvitation, invite.readingPlace == place {
                     GrowthStore.shared.recordFirstReading(for: invite)

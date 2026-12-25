@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var showOnboarding = !UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     @StateObject private var growth = GrowthStore.shared
     @State private var requestedPlace: ReadingPlace?
+    @State private var requestedEdition = ReaderEdition.kjv
     @State private var requestedPlan: ReadingPlan?
     @State private var selectedTab = 0
     @State private var invalidInvitation = false
@@ -23,6 +24,7 @@ struct ContentView: View {
                     UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
                     growth.completeInvitation()
                     if let place = invitation.readingPlace {
+                        requestedEdition = .kjv // Invitations quote the KJV.
                         requestedPlace = place
                         selectedTab = 0
                     } else if let plan = ReadingPlanService.shared.availablePlans.first(where: { $0.id == invitation.planID }) {
@@ -33,8 +35,14 @@ struct ContentView: View {
                 }
             } else {
                 TabView(selection: $selectedTab) {
-                    ScriptureReaderView(requestedPlace: $requestedPlace, isActive: selectedTab == 0 && !showOnboarding)
+                    ScriptureReaderView(requestedPlace: $requestedPlace, requestedEdition: requestedEdition, isActive: selectedTab == 0 && !showOnboarding)
                         .tabItem { Label("The Bible", systemImage: "book") }.tag(0)
+                    DiscoverView(openInBible: { place in
+                        requestedEdition = .preferred()
+                        requestedPlace = place
+                        selectedTab = 0
+                    }, isActive: selectedTab == 4 && !showOnboarding)
+                        .tabItem { Label("Discover", systemImage: "sparkles.rectangle.stack") }.tag(4)
                     ReadingPlansListView(requestedPlan: $requestedPlan)
                         .tabItem { Label("Plans", systemImage: "list.bullet.rectangle") }.tag(1)
                     HighlightsListView()

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Days the reader finished a plan reading, stored on the device. A streak is consecutive calendar
+/// Days the reader finished a plan reading or read several verses, stored on the device. A streak is consecutive calendar
 /// days ending today (or yesterday, so it isn't lost before today's reading).
 final class StreakStore: ObservableObject {
     static let shared = StreakStore()
@@ -35,6 +35,18 @@ final class StreakStore: ObservableObject {
         days.insert(Self.dayKey(date))
         UserDefaults.standard.set(Array(days).sorted(), forKey: key)
         CloudSync.shared.push(.streak)
+    }
+
+    /// Reading outside a plan counts too: this many different verses in one day.
+    static let versesForADay = 5
+    private var versesToday: (day: String, ids: Set<String>) = ("", [])
+
+    func recordVerse(_ id: String, on date: Date = Date()) {
+        let day = Self.dayKey(date)
+        guard !days.contains(day) else { return }
+        if versesToday.day != day { versesToday = (day, []) }
+        versesToday.ids.insert(id)
+        if versesToday.ids.count >= Self.versesForADay { recordReading(on: date) }
     }
 
     func didRead(on date: Date) -> Bool { days.contains(Self.dayKey(date)) }

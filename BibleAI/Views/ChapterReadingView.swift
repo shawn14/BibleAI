@@ -35,7 +35,7 @@ struct ChapterReadingView: View {
                         .font(.headline)
 
                     Button("Try Again") { Task { await loadChapter() } }
-                    Text("Connect to the internet to open this chapter for the first time.")
+                    Text("Try again. If it still won’t open, reinstall BibleAI to restore the Bible text.")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)

@@ -6,14 +6,16 @@ extension BibleVerse {
     var passageID: String { place.id }
 }
 
-/// One chapter at a time; the complete Bible never rides the app's launch path.
+/// One chapter at a time; the complete Bible is never read into memory.
 actor ScriptureChapterStore {
     static let shared = ScriptureChapterStore()
     private let directory: URL
+    private let bible: ScriptureDatabase?
 
     init(directory: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Scripture", isDirectory: true)) {
+        .appendingPathComponent("Scripture", isDirectory: true), bible: ScriptureDatabase? = .shared) {
         self.directory = directory
+        self.bible = bible
     }
 
     /// The provider breaks some verses across lines ("darkness\nwas\nupon"); show each verse as one sentence.
@@ -24,6 +26,10 @@ actor ScriptureChapterStore {
     func chapter(book: String, number: Int, edition: ReaderEdition = .kjv) async throws -> [BibleVerse] {
         guard let info = BibleBookInfo.allBooks.first(where: { $0.name == book }),
               (1...info.chapterCount).contains(number) else { throw ScriptureError.invalidPassage }
+        // The bundled Bible answers every chapter offline. The provider is a fallback for a damaged install.
+        if let verses = bible?.chapter(book: book, number: number, edition: edition),
+           valid(verses, in: info, chapter: number, edition: edition) { return verses }
+        guard edition != .bsb else { throw ScriptureError.unavailable }
         let folder = directory.appendingPathComponent(edition.rawValue, isDirectory: true)
         let cache = folder.appendingPathComponent("\(info.abbreviation)-\(number).json")
         if let data = try? Data(contentsOf: cache),
@@ -78,7 +84,7 @@ enum ScriptureError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidPassage: return "That passage isn't in this Bible. Check the book, chapter, and verse."
-        case .unavailable: return "This chapter couldn't be loaded. Check your connection and try again."
+        case .unavailable: return "This chapter couldn't be opened. Try again, or choose another passage."
         }
     }
 }
@@ -114,7 +120,8 @@ final class ScriptureFeedModel: ObservableObject {
 
     func start() async {
         guard verses.isEmpty, !loading else { return }
-        _ = await open(savedPlace ?? .beginning)
+        // Another device may have saved a verse this translation leaves out.
+        _ = await open(savedPlace ?? .beginning, nearest: true)
     }
 
     private var savedPlace: ReadingPlace? {
@@ -122,20 +129,22 @@ final class ScriptureFeedModel: ObservableObject {
     }
 
     func returnToReading() async {
-        _ = await open(savedPlace ?? .beginning, edition: .preferred(in: defaults))
+        _ = await open(savedPlace ?? .beginning, edition: .preferred(in: defaults), nearest: true)
     }
 
     func switchEdition(_ newEdition: ReaderEdition) async {
         guard newEdition != edition else { return }
         let place = current?.place ?? savedPlace ?? .beginning
-        if await open(place, asSharedPassage: isReadingSharedPassage, edition: newEdition),
+        if await open(place, asSharedPassage: isReadingSharedPassage, edition: newEdition, nearest: true),
            !isReadingSharedPassage {
             defaults.set(newEdition.rawValue, forKey: ReaderEdition.preferenceKey)
         }
     }
 
+    /// `nearest` opens the preceding verse when a translation leaves this one out, as with Matthew 17:21.
     @discardableResult
-    func open(_ place: ReadingPlace, asSharedPassage: Bool = false, edition requestedEdition: ReaderEdition? = nil) async -> Bool {
+    func open(_ place: ReadingPlace, asSharedPassage: Bool = false, edition requestedEdition: ReaderEdition? = nil,
+              nearest: Bool = false) async -> Bool {
         let request = UUID()
         generation = request
         loading = true
@@ -146,7 +155,8 @@ final class ScriptureFeedModel: ObservableObject {
             let targetEdition = requestedEdition ?? edition
             let result = try await chapters.chapter(book: place.book, number: place.chapter, edition: targetEdition)
             guard generation == request else { return false }
-            guard let selected = result.first(where: { $0.verse == place.verse }) else {
+            guard let selected = result.first(where: { $0.verse == place.verse })
+                    ?? (nearest ? result.last { $0.verse < place.verse } ?? result.first : nil) else {
                 throw ScriptureError.invalidPassage
             }
             // With no personal bookmark yet, the invitation is the reader's first passage.

@@ -10,6 +10,7 @@ import Foundation
 enum ReaderEdition: String, CaseIterable, Codable {
     case kjv = "KJV"
     case web = "WEB"
+    case bsb = "BSB"
 
     static let preferenceKey = "reader.preferredEdition"
     static func preferred(in defaults: UserDefaults = .standard) -> Self {
@@ -20,6 +21,7 @@ enum ReaderEdition: String, CaseIterable, Codable {
         switch self {
         case .kjv: return "King James Version"
         case .web: return "World English Bible"
+        case .bsb: return "Berean Standard Bible"
         }
     }
 }

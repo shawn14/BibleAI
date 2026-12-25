@@ -1,11 +1,14 @@
 import SwiftUI
 
 struct PassagePickerView: View {
+    var edition: ReaderEdition = .preferred()
     let onSelect: (ReadingPlace) async -> Bool
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var opening = false
     @State private var error: String?
+    @State private var found = ScriptureDatabase.SearchResults(verses: [], total: 0)
+    @State private var searching = false
 
     private var books: [BibleBookInfo] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -33,6 +36,27 @@ struct PassagePickerView: View {
                                 place: ReadingPlace(book: "Psalms", chapter: 23, verse: 1))
                     }
                 }
+                if !found.verses.isEmpty {
+                    Section {
+                        ForEach(found.verses) { verse in
+                            Button { open(verse.place) } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(verse.reference).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                    Text(verse.text).font(.system(.subheadline, design: .serif))
+                                        .foregroundStyle(.secondary).lineLimit(3)
+                                }
+                            }
+                            .accessibilityIdentifier("passage.result.\(verse.passageID)")
+                        }
+                    } header: {
+                        Text(found.total == 1 ? "1 verse in the \(edition.rawValue)"
+                             : "\(found.total.formatted()) verses in the \(edition.rawValue)")
+                    } footer: {
+                        if found.total > found.verses.count {
+                            Text("Showing the first \(found.verses.count). Add a word to narrow the search.")
+                        }
+                    }
+                }
                 ForEach([Testament.old, Testament.new], id: \.self) { testament in
                     let matches = books.filter { $0.testament == testament }
                     if !matches.isEmpty {
@@ -52,12 +76,13 @@ struct PassagePickerView: View {
                         }
                     }
                 }
-                if books.isEmpty && VerseParser.shared.parseReference(query) == nil {
+                if books.isEmpty && found.verses.isEmpty && !searching && VerseParser.shared.parseReference(query) == nil {
                     ContentUnavailableView.search(text: query)
                 }
             }
             .listStyle(.plain)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Book or verse, such as John 3:16")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Reference or words, such as John 3:16")
+            .task(id: query) { await search() }
             .autocorrectionDisabled()
             .navigationTitle("Find a Passage")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
@@ -81,6 +106,21 @@ struct PassagePickerView: View {
             }
         }
         .accessibilityIdentifier("passage.shortcut.\(place.id)")
+    }
+
+    private func search() async {
+        let text = query
+        searching = true
+        defer { if text == query { searching = false } }
+        // Wait for a pause in typing. A newer query cancels this one.
+        guard (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
+        let isReference = VerseParser.shared.parseReference(text) != nil
+        let edition = self.edition
+        let results = await Task.detached(priority: .userInitiated) {
+            isReference ? nil : ScriptureDatabase.shared?.search(text, edition: edition)
+        }.value
+        guard !Task.isCancelled else { return }
+        found = results ?? ScriptureDatabase.SearchResults(verses: [], total: 0)
     }
 
     private func open(_ place: ReadingPlace) {

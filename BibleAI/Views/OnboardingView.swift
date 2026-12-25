@@ -121,7 +121,7 @@ struct OnboardingView: View {
             }
         case .search:
             IntroPage(title: "Search any verse and go deeper than ever before.",
-                      subtitle: "Jump to any passage in all 66 books.", action: next) {
+                      subtitle: "Find any passage, or any word, in all 66 books.", action: next) {
                 PhoneMock { SearchMock() }
             }
         case .goal:
@@ -170,7 +170,7 @@ struct OnboardingView: View {
             }
         case .features:
             IntroPage(title: "Everything you need to go deeper",
-                      subtitle: "Unlock the full BibleAI experience",
+                      subtitle: "What Premium adds, and what stays free",
                       brand: true, onClose: finish, noPaymentDue: annualTrial != nil, footer: true, action: next) {
                 FeatureChecklist()
             }
@@ -193,7 +193,10 @@ struct OnboardingView: View {
                       priceDetail: subscriptions.yearlyPackage?.storeProduct.localizedPricePerMonth.map { "(\($0)/mo)" },
                       secondary: (title: "View all plans", action: next),
                       action: redeemTrial) {
-                TrialTimeline(days: annualTrial ?? 7, reminderDaysBefore: reminderDays, price: annualPrice)
+                VStack(alignment: .leading, spacing: 16) {
+                    TrialTimeline(days: annualTrial ?? 7, reminderDaysBefore: reminderDays, price: annualPrice)
+                    StudyAvailabilityNote().padding(.horizontal, 24)
+                }
             }
             .disabled(purchasing)
             .overlay { if purchasing { ProgressView().controlSize(.large) } }
@@ -537,9 +540,8 @@ private struct ReviewsList: View {
 
 private struct FeatureChecklist: View {
     private let sections: [(String, [String])] = [
-        ("STUDY TOOLS", ["Verse-by-verse deep studies", "\u{201C}Explain it simply\u{201D} studies", "Related Scripture and reference search"]),
-        ("LANGUAGE & CONTEXT", ["Greek & Hebrew key words", "Historical and cultural context", "AI-assisted, read alongside the chapter"]),
-        ("YOUR EXPERIENCE", ["Save your favorite verses and notes", "Guided reading plans", "Pick up right where you left off"])
+        ("WITH PREMIUM", ["Unlimited written studies of any verse", "Including \u{201C}Explain it simply\u{201D}, context and related Scripture"]),
+        ("FREE FOR EVERYONE", ["The whole Bible offline in three translations", "Greek and Hebrew words and cross-references", "Five written studies a day on supported devices", "Reading plans, saved verses and notes"])
     ]
     var body: some View {
         ScrollView {

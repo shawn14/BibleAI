@@ -171,6 +171,7 @@ struct PlanPickerScreen: View {
                     Text("Unlimited verse studies, word meanings, context and more.")
                         .font(.footnote).foregroundStyle(ScrollStyle.muted)
                         .multilineTextAlignment(.center)
+                    StudyAvailabilityNote()
 
                     if subscriptions.isPremium {
                         Label("Premium is active", systemImage: "checkmark.circle.fill").padding(.top, 24)
@@ -286,6 +287,19 @@ struct PlanPickerScreen: View {
                 message = "The purchase wasn't completed. You haven't lost access to your Bible."
             }
             purchasing = false
+        }
+    }
+}
+
+/// Premium sells unlimited written studies. Say so before purchase when this device can't make one.
+struct StudyAvailabilityNote: View {
+    var body: some View {
+        if !AppleStudy.isAvailable {
+            Label("Written studies aren’t available on this device right now. " + AppleStudy.unavailableReason,
+                  systemImage: "exclamationmark.circle")
+                .font(.footnote).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("paywall.studyUnavailable")
         }
     }
 }

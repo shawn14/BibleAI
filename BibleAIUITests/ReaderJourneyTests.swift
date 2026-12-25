@@ -22,7 +22,7 @@ final class ReaderJourneyTests: XCTestCase {
         let note = app.textViews["note.text"]
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         note.tap()
-        note.typeText("A quiet moment with Scripture.")
+        write("A quiet moment with Scripture.", in: note)
         app.buttons["note.save"].tap()
         assertSavedNote(app, equals: "A quiet moment with Scripture.")
         print("INTERACTION_ASSERTED reader.save")
@@ -138,12 +138,18 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons["Add a Note"].tap()
         let note = app.textViews["note.text"]
         note.tap()
-        note.typeText("My WEB reading")
+        // A slow simulator can drop keystrokes while the keyboard is still arriving.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 20))
+        write("My WEB reading", in: note)
+        capture("note-typing")
         app.buttons["note.save"].tap()
         tab("Saved", in: app).tap()
         let savedWeb = app.buttons["saved.verse.John|3|16|WEB"]
         XCTAssertTrue(savedWeb.waitForExistence(timeout: 8))
-        XCTAssertTrue(savedWeb.label.contains("one and only Son") && savedWeb.label.contains("My WEB reading"))
+        let row = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "one and only Son", "My WEB reading")
+        let listed = XCTWaiter.wait(for: [expectation(for: row, evaluatedWith: savedWeb)], timeout: 10)
+        capture("saved-web-note")
+        XCTAssertEqual(listed, .completed, "Saved row reads: \(savedWeb.label)")
 
         tab("Plans", in: app).tap()
         openPlan("Gospel Tour", in: app)
@@ -213,6 +219,88 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons["King James Version"].tap()
         let kjv = NSPredicate(format: "isHittable == true AND label CONTAINS %@", "only begotten Son")
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: kjv, evaluatedWith: john)], timeout: 20), .completed)
+    }
+
+    /// Discover, word search, the third translation and the sourced study pages, none of which need Apple Intelligence.
+    func testDiscoverSearchAndSources() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-hasCompletedOnboarding", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["reader.verse.Genesis|1|1"].waitForExistence(timeout: 20))
+        app.buttons["reader.translation"].tap()
+        app.buttons["Berean Standard Bible"].tap()
+        let bsb = NSPredicate(format: "label CONTAINS %@", "God created the heavens and the earth")
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: bsb, evaluatedWith: app.buttons["reader.verse.Genesis|1|1"])], timeout: 10), .completed)
+
+        // Words, not a reference.
+        app.buttons["reader.passage"].tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("my shepherd")
+        let result = app.buttons["passage.result.Psalms|23|1"]
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        capture("word-search")
+        result.tap()
+        let psalm = app.buttons["reader.verse.Psalms|23|1"]
+        let hittable = NSPredicate(format: "isHittable == true")
+        XCTAssertTrue(psalm.waitForExistence(timeout: 10))
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: psalm)], timeout: 8), .completed)
+
+        app.buttons["reader.study"].tap()
+        let words = app.buttons["study.words"]
+        XCTAssertTrue(words.waitForExistence(timeout: 5))
+        XCTAssertTrue(words.label.contains("Hebrew Words"))
+        capture("study-sources")
+        words.tap()
+        XCTAssertTrue(app.navigationBars["Hebrew Words"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["source.word.H3068"].firstMatch.waitForExistence(timeout: 5))
+        capture("hebrew-words")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["study.references"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["source.reference"].firstMatch.waitForExistence(timeout: 5))
+        capture("cross-references")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.buttons["Done"].tap()
+
+        tab("Discover", in: app).tap()
+        XCTAssertTrue(app.descendants(matching: .any)["discover.today"].firstMatch.waitForExistence(timeout: 10))
+        capture("discover-today")
+        app.buttons["discover.topic.Peace"].tap()
+        let context = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "discover.context."))
+        XCTAssertTrue(context.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["discover.today"].exists)
+        let first = context.firstMatch.identifier
+        // Five different verses count as a day of reading.
+        for _ in 0..<6 { app.scrollViews["discover.feed"].swipeUp(); sleep(1) }
+        // Pages load lazily, so an element found by index can point at another verse a moment later.
+        let settled = try XCTUnwrap(context.allElementsBoundByIndex.first { $0.isHittable }?.identifier)
+        XCTAssertNotEqual(settled, first)
+        app.buttons["discover.save"].tap()
+        capture("discover-peace")
+        let place = settled.replacingOccurrences(of: "discover.context.", with: "")
+        app.buttons[settled].tap()
+        let inContext = app.buttons["reader.verse.\(place)"]
+        XCTAssertTrue(inContext.waitForExistence(timeout: 10))
+        let opened = XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: inContext)], timeout: 15)
+        capture("discover-in-context")
+        XCTAssertEqual(opened, .completed)
+        XCTAssertTrue(app.staticTexts["Berean Standard Bible"].firstMatch.exists)
+        // Browsing never replaces the reader's own place.
+        app.buttons["reader.returnToPlace"].tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: hittable, evaluatedWith: psalm)], timeout: 10), .completed)
+        tab("Saved", in: app).tap()
+        XCTAssertTrue(app.buttons["saved.verse.\(place)|BSB"].waitForExistence(timeout: 5))
+        tab("Account", in: app).tap()
+        let streak = app.descendants(matching: .any)["account.streak"].firstMatch
+        XCTAssertTrue(streak.waitForExistence(timeout: 5))
+        let oneDay = NSPredicate { _, _ in
+            streak.label.contains("1 day") || (streak.value as? String)?.contains("1 day") == true
+                || app.staticTexts["1 day"].exists
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: oneDay, evaluatedWith: app)], timeout: 5), .completed)
+        capture("streak-from-reading")
     }
 
     private func launchReader() -> XCUIApplication {
@@ -308,6 +396,12 @@ final class ReaderJourneyTests: XCTestCase {
             XCTAssertEqual(status.label, "Free plan", "Pending restore must not claim Premium")
             capture("account-restore-pending")
             print("RESTORE_BOUNDARY StoreKit still pending; paid restoration remains unverified")
+        }
+        // Restoring can raise Apple's own sign-in alert, which covers the app until it is cancelled.
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for name in ["Cancel", "Not Now"] where system.alerts.buttons[name].waitForExistence(timeout: 3) {
+            capture("apple-account-alert")
+            system.alerts.buttons[name].tap()
         }
         app.navigationBars.buttons.firstMatch.tap()
         let readingSettings = app.buttons["account.settings"]
@@ -501,7 +595,7 @@ final class ReaderJourneyTests: XCTestCase {
         app.buttons["share.send"].tap()
         // iOS26 exposes system share actions as collection cells (observed in the failing run).
         let copy = app.cells["Copy"].firstMatch
-        XCTAssertTrue(copy.waitForExistence(timeout: 10), "Real iOS share sheet must offer Copy")
+        XCTAssertTrue(copy.waitForExistence(timeout: 40), "Real iOS share sheet must offer Copy")
         let caption = app.otherElements["LP.CaptionBar.BottomCaption"]
         XCTAssertTrue(caption.label.contains("For God so loved the world"))
         XCTAssertTrue(caption.label.contains("https://www.bibleaicompanion.com/share?kind=verse&book=John&chapter=3&verse=16&invite="))
@@ -537,7 +631,7 @@ final class ReaderJourneyTests: XCTestCase {
         capture("growth-plan-invitation")
         app.buttons["share.send"].tap()
         let planCopy = app.cells["Copy"].firstMatch
-        XCTAssertTrue(planCopy.waitForExistence(timeout: 10))
+        XCTAssertTrue(planCopy.waitForExistence(timeout: 40))
         capture("growth-plan-system-share")
         planCopy.tap()
         XCTAssertTrue(app.staticTexts["share.status"].waitForExistence(timeout: 5))
@@ -562,6 +656,16 @@ final class ReaderJourneyTests: XCTestCase {
     private func tab(_ name: String, in app: XCUIApplication) -> XCUIElement {
         let bar = app.tabBars.buttons[name]
         return bar.exists ? bar : app.buttons[name].firstMatch
+    }
+
+    /// A slow simulator can drop keystrokes, so read the note back and type it again if any are missing.
+    private func write(_ text: String, in note: XCUIElement) {
+        let complete = NSPredicate(format: "value == %@", text)
+        for _ in 0..<4 where (note.value as? String) != text {
+            note.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: ((note.value as? String) ?? "").count) + text)
+            _ = XCTWaiter.wait(for: [expectation(for: complete, evaluatedWith: note)], timeout: 5)
+        }
+        XCTAssertEqual(note.value as? String, text)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
