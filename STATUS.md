@@ -58,6 +58,8 @@ for Apple’s processing and internal testing state. [QA sign-off](docs/testing/
   submission is separate. Physical Apple Intelligence generation and two-device iCloud
   sync remain unverified.
 
+**Release state, December 24.** Build 13 passed CI run 51700551318 and an independent review (`docs/testing/build13-qa-signoff.md`). Next, from clean main on the Mac: `testflight`, `testflight_check`, `create_version_210`, `set_copy_210`, `submit_review_210`. Nothing has been uploaded.
+
 ## 2.0.3 submitted for review — November 9, 2026
 
 - Apple accepted **BibleAI: Scroll Scripture 2.0.3 (11)** for review. At 11:14 a.m. CST,
